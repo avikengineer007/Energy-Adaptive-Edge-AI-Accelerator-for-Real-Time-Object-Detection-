@@ -1,0 +1,70 @@
+# Urja-Edge Default Configuration
+seed: 42
+
+system:
+  device_profile: "rtx5050_laptop" # rtx5050_laptop | jetson_orin_nano | rpi5_npu
+  backend: "simulated"           # simulated | nvml
+  deterministic: true
+
+sla:
+  latency_deadline_ms: 33.0      # p95 latency target (30 FPS)
+  max_ap50_drop: 0.05            # max allowed AP@50 drop vs max-quality baseline
+  battery_budget_wh: 50.0        # battery energy budget for runtime projection
+
+hal:
+  nvml_device_index: 0
+  thermal_throttle_temp_c: 85.0
+  simulated:
+    idle_power_w: 6.5
+    cpu_base_power_w: 12.0
+    gpu_base_power_w: 18.0
+    npu_base_power_w: 4.5
+    ambient_temp_c: 35.0
+    thermal_resistance_c_per_w: 0.85
+
+knobs:
+  processor_targets: ["cpu", "gpu"]
+  clock_levels: [0.4, 0.6, 0.8, 1.0]
+  model_variants: ["nano", "small", "medium"]
+  input_resolutions: [320, 480, 640]
+  precisions: ["fp32", "fp16", "int8"]
+  max_frame_skip: 3
+  early_exit_depths: [0.5, 0.75, 1.0]
+
+controller:
+  type: "t2"                     # t0 | t1 | t2 | always_max | static_low | os_default | frame_skip_only | dvfs_only | early_exit_only
+  t0:
+    latency_high_ratio: 0.85
+    latency_low_ratio: 0.55
+    complexity_high: 0.65
+    complexity_low: 0.30
+    hysteresis_frames: 3
+  t1:
+    alpha: 0.35
+    l2_reg: 1.0
+  t2:
+    learning_rate: 0.005
+    gamma: 0.95
+    epsilon_start: 0.25
+    epsilon_end: 0.05
+    epsilon_decay: 0.995
+    safety_fallback: true
+    deadline_miss_window: 10
+    max_window_miss_rate: 0.15
+    ap_drift_tolerance: 0.06
+
+security:
+  require_signed_config: false
+  signing_key_env: "URJA_CONFIG_SIGNING_KEY"
+  anomaly_detector:
+    z_threshold: 3.5
+    window_size: 20
+    min_power_w: 0.5
+    max_power_w: 175.0
+    max_delta_w_per_step: 90.0
+
+dataset:
+  num_frames: 180
+  width: 640
+  height: 480
+  scenarios: ["empty", "sparse", "crowded"]
