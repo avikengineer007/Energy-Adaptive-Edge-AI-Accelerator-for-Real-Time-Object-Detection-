@@ -1,0 +1,2 @@
+# Energy-Adaptive-Edge-AI-Accelerator-for-Real-Time-Object-Detection-
+Urja-Edge is an energy-adaptive real-time object-detection system that dynamically tunes processor targets, DVFS clocks, YOLO variants, resolution, precision, Kalman frame-skipping, and early-exit depth via rule, bandit, and RL-with-safety controllers to minimize energy per frame while meeting a 33ms p95 latency SLA and AP@50 accuracy floor.
